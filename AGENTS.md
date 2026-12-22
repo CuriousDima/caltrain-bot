@@ -35,6 +35,7 @@ without polling Telegram as the live bot, run
 - `src/caltrain_bot/limits.py`: rate, daily, and concurrency limiters shared by both frontends.
 - `src/caltrain_bot/static/index.html`: the whole web page, including its JavaScript.
 - `src/caltrain_bot/static/app.css`: generated Tailwind stylesheet, checked in. Rebuild with `npm install && npm run build:css`.
+- `src/caltrain_bot/static/link-preview.png`: 1200×630 picture for shared links, served at `/link-preview.png`.
 - `src/caltrain_bot/config.py`: environment validation and repo-relative asset paths.
 - `src/caltrain_bot/schedule.py`: GTFS loading, SQL preprocessing, station lookup, and train queries.
 - `src/caltrain_bot/question_analysis.py`: single-call DSPy question classification and station/time extraction.

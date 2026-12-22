@@ -995,3 +995,32 @@ def test_unexpected_errors_are_logged_and_never_shown_to_the_client():
     assert len(logged) == 1
     assert "Unhandled error while serving POST '/api/ask'" in logged[0]
     assert "secret_internal_detail" in logged[0]
+
+
+def test_shared_links_show_a_preview_picture():
+    _, html = _request(_service(), "GET", "/")
+    assert (
+        '<meta property="og:image" content="https://caltrain.help/link-preview.png">'
+        in html
+    )
+    assert '<meta name="twitter:card" content="summary_large_image">' in html
+
+    async def scenario(client):
+        response = await client.get("/link-preview.png")
+        return response, await response.read()
+
+    response, picture = _session(web.build_web_app(_service()), scenario)
+
+    assert response.status == 200
+    assert response.content_type == "image/png"
+    assert picture.startswith(b"\x89PNG\r\n\x1a\n")
+    # The PNG header holds the size that the page's meta tags promise.
+    width = int.from_bytes(picture[16:20], "big")
+    height = int.from_bytes(picture[20:24], "big")
+    assert (width, height) == (1200, 630)
+    assert f'<meta property="og:image:width" content="{width}">' in html
+    assert f'<meta property="og:image:height" content="{height}">' in html
+    assert response.headers["Cache-Control"] == "public, max-age=86400"
+    # Chat and social sites may show the picture straight from this address.
+    assert response.headers["Cross-Origin-Resource-Policy"] == "cross-origin"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"

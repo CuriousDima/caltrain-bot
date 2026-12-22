@@ -1,3 +1,11 @@
+-- Caltrain's feed dates Martin Luther King Jr. Day 2027 as January 27. The
+-- holiday, and Caltrain's published holiday timetable, is Monday, January 18.
+-- OR IGNORE: a corrected feed may already have the right rows. Remove this once
+-- the bundled feed no longer covers January 2027.
+UPDATE OR IGNORE calendar_dates
+SET date = '2027-01-18'
+WHERE date = '2027-01-27';
+
 DROP TABLE IF EXISTS train_station_journeys;
 DROP VIEW IF EXISTS train_stop_timeline;
 
