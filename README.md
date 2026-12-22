@@ -93,6 +93,8 @@ is one tap.
 
 - `GET /` returns the whole page (HTML, CSS, and JavaScript) in a single
   response, so it loads in one round trip on a weak signal.
+- `GET /link-preview.png` returns the picture that chat apps and social sites
+  show next to a shared link.
 - `POST /api/ask` takes `{"question": "..."}` and returns JSON with the
   understood route and the trains.
 - Each question is one paid LLM call, so the endpoint limits how many it
@@ -132,7 +134,8 @@ then held back only by the total limits.
 - **Response headers.** Every response, error pages included, carries
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`,
-  `Cross-Origin-Resource-Policy: same-origin`, a `Permissions-Policy` that
+  `Cross-Origin-Resource-Policy: same-origin` (`cross-origin` for the link
+  preview picture), a `Permissions-Policy` that
   switches off every device feature, and
   `Strict-Transport-Security: max-age=31536000; includeSubDomains`. The page
   has a hash-based `Content-Security-Policy`; everything else gets

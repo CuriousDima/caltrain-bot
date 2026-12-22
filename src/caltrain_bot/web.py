@@ -67,6 +67,8 @@ SLOW_REQUEST_MESSAGE = "That request took too long to arrive. Please try again."
 INTERNAL_ERROR_MESSAGE = "Something went wrong on our side. Please try again."
 
 API_PATH_PREFIX = "/api/"
+# The picture that chat apps and social sites show next to a shared link.
+LINK_PREVIEW_PATH = "/link-preview.png"
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # What a browser sends for the page's own requests and for typed-in addresses.
 _OWN_FETCH_SITES = frozenset({"same-origin", "none"})
@@ -301,6 +303,9 @@ def _set_security_headers(
     request: web.Request, headers: MutableMapping[str, str]
 ) -> None:
     headers.update(_SECURITY_HEADERS)
+    if request.path == LINK_PREVIEW_PATH:
+        # Other sites may embed this one file; it holds nothing private.
+        headers["Cross-Origin-Resource-Policy"] = "cross-origin"
     # The page brings its own policy that allows its inline style and script.
     headers.setdefault("Content-Security-Policy", _DEFAULT_CSP)
     if request.path.startswith(API_PATH_PREFIX):
@@ -399,6 +404,7 @@ async def _remove_server_header(
 
 def build_web_app(service: ScheduleService) -> web.Application:
     html, csp = render_page()
+    preview_image = (STATIC_DIR / "link-preview.png").read_bytes()
     # security_headers_middleware adds the headers every response shares.
     page_headers = {
         "Content-Security-Policy": csp,
@@ -416,6 +422,13 @@ def build_web_app(service: ScheduleService) -> web.Application:
         )
         response.enable_compression()
         return response
+
+    async def link_preview(request: web.Request) -> web.Response:
+        return web.Response(
+            body=preview_image,
+            content_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     async def ask(request: web.Request) -> web.Response:
         try:
@@ -455,6 +468,7 @@ def build_web_app(service: ScheduleService) -> web.Application:
     app = web.Application(client_max_size=8 * 1024, middlewares=MIDDLEWARES)
     app.on_response_prepare.append(_remove_server_header)
     app.router.add_get("/", index)
+    app.router.add_get(LINK_PREVIEW_PATH, link_preview)
     app.router.add_post("/api/ask", ask)
     return app
 

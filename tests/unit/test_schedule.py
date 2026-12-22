@@ -129,3 +129,20 @@ def test_get_next_trains_finds_the_first_morning_trains_late_at_night(
         str(train.origin_departure_timestamp).startswith("2026-08-25")
         for train in trains
     )
+
+
+def test_martin_luther_king_day_2027_runs_the_holiday_schedule(schedule_manager):
+    # Caltrain's feed puts the holiday on January 27; it is Monday, January 18.
+    def train_numbers(day: datetime) -> list[str]:
+        return [
+            str(train.train_number)
+            for train in schedule_manager.get_trains("palo alto", "san francisco", day)
+        ]
+
+    holiday = train_numbers(datetime(2027, 1, 18, 17))
+    christmas_eve = train_numbers(datetime(2026, 12, 24, 17))
+    assert holiday == christmas_eve == ["M147", "M149"]
+
+    misdated_wednesday = train_numbers(datetime(2027, 1, 27, 17))
+    normal_wednesday = train_numbers(datetime(2027, 1, 20, 17))
+    assert misdated_wednesday == normal_wednesday == ["519", "147", "421", "149"]
